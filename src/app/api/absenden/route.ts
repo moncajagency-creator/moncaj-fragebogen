@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db, sitzungsDurchgang, COOKIE } from "@/lib/db";
 import { ladeFragen } from "@/lib/fragen";
+import { pruefeAntwort } from "@/lib/pruefung";
 
 export async function POST(req: Request) {
   const run = await sitzungsDurchgang();
@@ -15,8 +16,13 @@ export async function POST(req: Request) {
     if (Array.isArray(v)) daten[f.id] = v.filter((x) => f.optionen?.includes(x));
     else if (typeof v === "string") daten[f.id] = v.slice(0, 5000);
   }
-  for (const f of FRAGEN) if (f.pflicht && !(daten[f.id]?.length)) return NextResponse.json({ ok: false, fehlt: f.id }, { status: 400 });
-  if (!daten.tel?.length && !daten.email?.length) return NextResponse.json({ ok: false, fehlt: "tel" }, { status: 400 });
+  // Alle Fragen sind Pflicht, Format wird hier genauso geprüft wie im Browser
+  for (const f of FRAGEN) {
+    const v = daten[f.id];
+    if (typeof v === "string") daten[f.id] = v.trim();
+    const fehler = pruefeAntwort(f, daten[f.id]);
+    if (fehler) return NextResponse.json({ ok: false, fehlt: f.id, fehler }, { status: 400 });
+  }
 
   const d = await db();
   const jetzt = Date.now();

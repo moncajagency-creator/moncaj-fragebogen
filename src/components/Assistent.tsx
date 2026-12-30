@@ -3,10 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import type { FrageMitBlock } from "@/lib/fragen";
 import { Fertig } from "./Fertig";
-
-type Wert = string | string[];
-
-function leer(v?: Wert) { return !v || (Array.isArray(v) ? v.length === 0 : v.trim() === ""); }
+import { leer, pruefeAntwort, type Wert } from "@/lib/pruefung";
 
 export function Assistent({ name, lauf, fragen: FRAGEN, w3f }: { name: string; lauf: string; fragen: FrageMitBlock[]; w3f: string }) {
   const speicher = `moncaj-${lauf}`;
@@ -27,10 +24,7 @@ export function Assistent({ name, lauf, fragen: FRAGEN, w3f }: { name: string; l
 
   function pruefe(idx: number) {
     const q = FRAGEN[idx];
-    if (q.pflicht && leer(a[q.id])) return "Bitte beantworte diese Frage.";
-    if (q.id === "email" && leer(a.tel) && leer(a.email)) return "Bitte gib Telefon oder E-Mail an.";
-    if (q.id === "email" && !leer(a.email) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(a.email))) return "Bitte prüfe die E-Mail-Adresse.";
-    return "";
+    return pruefeAntwort(q, a[q.id]);
   }
   function weiter() { const h = pruefe(i); if (h) { setHinweis(h); return; } setHinweis(""); setI(i + 1); }
   function zurueck() { setHinweis(""); setI(Math.max(0, i - 1)); }
@@ -65,11 +59,13 @@ export function Assistent({ name, lauf, fragen: FRAGEN, w3f }: { name: string; l
           <motion.section key={i} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto mt-14 w-full max-w-2xl flex-1">
             <p className="text-xs font-medium uppercase tracking-[.3em] text-flieder">{f.block}</p>
-            <h2 id="frage" className="mt-4 text-2xl font-semibold leading-snug sm:text-3xl">{f.text}{f.pflicht && <span className="text-flieder" aria-hidden> *</span>}</h2>
+            <h2 id="frage" className="mt-4 text-2xl font-semibold leading-snug sm:text-3xl">{f.text}</h2>
             {f.hinweis ? <p className="mt-3 text-white/60">{f.hinweis}</p> : (i === 0 || FRAGEN[i - 1].block !== f.block) && <p className="mt-3 text-white/60">{f.intro}</p>}
             <div className="mt-10">
               {(f.typ === "t" || f.typ === "a") && (f.typ === "t" ? (
-                <input aria-labelledby="frage" autoFocus type={f.id === "email" ? "email" : f.id === "tel" ? "tel" : "text"} value={String(a[f.id] ?? "")} onChange={(e) => setze(e.target.value)}
+                <input aria-labelledby="frage" autoFocus type={f.id === "email" ? "email" : f.id === "tel" ? "tel" : "text"} inputMode={f.id === "tel" ? "tel" : undefined}
+                  placeholder={f.id === "geburt" ? "TT.MM.JJJJ" : f.id === "tel" ? "0176 12345678" : undefined}
+                  value={String(a[f.id] ?? "")} onChange={(e) => setze(f.id === "tel" ? e.target.value.replace(/[^\d+\s\-/()]/g, "") : f.id === "geburt" ? e.target.value.replace(/,/g, ".").replace(/[^\d.]/g, "") : e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && weiter()}
                   className="h-14 w-full rounded-2xl border border-white/15 bg-white/[.04] px-5 text-base focus:border-flieder focus:outline-none" />
               ) : (
