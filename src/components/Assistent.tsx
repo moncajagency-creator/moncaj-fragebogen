@@ -1,23 +1,24 @@
 "use client";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
-import type { FrageMitBlock } from "@/lib/fragen";
+import type { FrageMitBlock, Lesen } from "@/lib/fragen";
 import { Fertig } from "./Fertig";
 import { leer, pruefeAntwort, type Wert } from "@/lib/pruefung";
 
-export function Assistent({ name, lauf, fragen: FRAGEN, w3f }: { name: string; lauf: string; fragen: FrageMitBlock[]; w3f: string }) {
+export function Assistent({ name, lauf, fragen: FRAGEN, lesen, w3f }: { name: string; lauf: string; fragen: FrageMitBlock[]; lesen?: Lesen | null; w3f: string }) {
   const speicher = `moncaj-${lauf}`;
   const [a, setA] = useState<Record<string, Wert>>({});
   const [i, setI] = useState(0);
+  const [gelesen, setGelesen] = useState(!lesen);
   const [hinweis, setHinweis] = useState("");
   const [status, setStatus] = useState<"" | "sendet" | "fertig" | "fehler">("");
   const gesamt = FRAGEN.length;
   const uebersicht = i === gesamt;
 
   useEffect(() => {
-    try { const s = sessionStorage.getItem(speicher); if (s) { const o = JSON.parse(s); setA(o.a ?? {}); setI(o.i ?? 0); } } catch {}
+    try { const s = sessionStorage.getItem(speicher); if (s) { const o = JSON.parse(s); setA(o.a ?? {}); setI(o.i ?? 0); if (o.g) setGelesen(true); } } catch {}
   }, [speicher]);
-  useEffect(() => { try { sessionStorage.setItem(speicher, JSON.stringify({ a, i })); } catch {} }, [a, i, speicher]);
+  useEffect(() => { try { sessionStorage.setItem(speicher, JSON.stringify({ a, i, g: gelesen })); } catch {} }, [a, i, gelesen, speicher]);
 
   const f = FRAGEN[i];
   const setze = (v: Wert) => { setA((x) => ({ ...x, [f.id]: v })); setHinweis(""); };
@@ -27,7 +28,7 @@ export function Assistent({ name, lauf, fragen: FRAGEN, w3f }: { name: string; l
     return pruefeAntwort(q, a[q.id]);
   }
   function weiter() { const h = pruefe(i); if (h) { setHinweis(h); return; } setHinweis(""); setI(i + 1); }
-  function zurueck() { setHinweis(""); setI(Math.max(0, i - 1)); }
+  function zurueck() { setHinweis(""); if (i === 0 && lesen) { setGelesen(false); return; } setI(Math.max(0, i - 1)); }
 
   async function absenden() {
     for (let k = 0; k < gesamt; k++) { const h = pruefe(k); if (h) { setI(k); setHinweis(h); return; } }
@@ -43,6 +44,29 @@ export function Assistent({ name, lauf, fragen: FRAGEN, w3f }: { name: string; l
 
   const zeilen = useMemo(() => FRAGEN.map((q, k) => ({ q, k, v: a[q.id] })), [a, FRAGEN]);
   if (status === "fertig") return <Fertig name={name} />;
+  if (lesen && !gelesen) return (
+    <main className="flex flex-1 flex-col px-6 py-8">
+      <header className="mx-auto flex w-full max-w-2xl items-center justify-between">
+        <img src="/zeichen.svg" alt="MONCAJ Agency" className="h-8 w-8" />
+        <span className="text-sm text-white/60">Zum Lesen</span>
+      </header>
+      <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto mt-14 w-full max-w-2xl flex-1">
+        <h2 className="text-2xl font-semibold leading-snug sm:text-3xl">{lesen.titel}</h2>
+        {lesen.intro && <p className="mt-3 whitespace-pre-wrap text-white/60">{lesen.intro}</p>}
+        <div className="mt-10 space-y-8">
+          {lesen.abschnitte.map((s, k) => (
+            <article key={k} className="rounded-2xl border border-white/10 bg-white/[.03] p-6">
+              <h3 className="text-xs font-medium uppercase tracking-[.3em] text-flieder">{s.titel}</h3>
+              <p className="mt-3 whitespace-pre-wrap leading-relaxed text-white/85">{s.text}</p>
+            </article>
+          ))}
+        </div>
+      </motion.section>
+      <footer className="mx-auto mt-10 flex w-full max-w-2xl justify-end pb-4">
+        <button onClick={() => { setGelesen(true); window.scrollTo(0, 0); }} className="h-12 rounded-full bg-violett px-8 font-medium transition hover:bg-[#7258e6]">{lesen.weiter ?? "Weiter zum Fragebogen"}</button>
+      </footer>
+    </main>
+  );
 
   return (
     <main className="flex flex-1 flex-col px-6 py-8">
@@ -60,6 +84,7 @@ export function Assistent({ name, lauf, fragen: FRAGEN, w3f }: { name: string; l
             className="mx-auto mt-14 w-full max-w-2xl flex-1">
             <p className="text-xs font-medium uppercase tracking-[.3em] text-flieder">{f.block}</p>
             <h2 id="frage" className="mt-4 text-2xl font-semibold leading-snug sm:text-3xl">{f.text}</h2>
+            {f.pflicht === false && <p className="mt-2 text-sm text-flieder">Freiwillig. Du kannst diese Frage auch überspringen.</p>}
             {f.hinweis ? <p className="mt-3 text-white/60">{f.hinweis}</p> : (i === 0 || FRAGEN[i - 1].block !== f.block) && <p className="mt-3 text-white/60">{f.intro}</p>}
             <div className="mt-10">
               {(f.typ === "t" || f.typ === "a") && (f.typ === "t" ? (
@@ -72,6 +97,34 @@ export function Assistent({ name, lauf, fragen: FRAGEN, w3f }: { name: string; l
                 <textarea aria-labelledby="frage" autoFocus rows={5} value={String(a[f.id] ?? "")} onChange={(e) => setze(e.target.value)} maxLength={5000}
                   className="w-full rounded-2xl border border-white/15 bg-white/[.04] px-5 py-4 text-base focus:border-flieder focus:outline-none" />
               ))}
+              {f.typ === "m" && (
+                <div className="overflow-hidden rounded-2xl border border-white/12" role="table" aria-labelledby="frage">
+                  <div role="row" className="grid grid-cols-[1fr_auto] items-center gap-2 border-b border-white/10 bg-white/[.04] px-4 py-3 text-xs uppercase tracking-[.2em] text-white/50 sm:px-5">
+                    <span role="columnheader">Thema</span>
+                    <span role="columnheader" className="flex gap-2">{f.optionen!.map((o) => <span key={o} className="w-24 text-center sm:w-28">{o}</span>)}</span>
+                  </div>
+                  {f.zeilen!.map((z, k) => {
+                    const liste = (a[f.id] as string[]) ?? [];
+                    return (
+                      <div role="row" key={k} className="grid grid-cols-[1fr_auto] items-center gap-2 border-b border-white/5 px-4 py-3 last:border-0 sm:px-5">
+                        <span role="cell" className="text-[15px] leading-snug">{z}</span>
+                        <span role="cell" className="flex gap-2">
+                          {f.optionen!.map((o) => {
+                            const an = liste[k] === o;
+                            return (
+                              <label key={o} className={`flex h-10 w-24 cursor-pointer items-center justify-center rounded-full border text-sm transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-flieder sm:w-28 ${an ? "border-flieder bg-violett/30" : "border-white/15 hover:border-white/35"}`}>
+                                <input type="radio" name={`${f.id}-${k}`} className="sr-only" checked={an} aria-label={`${z}: ${o}`}
+                                  onChange={() => { const n = f.zeilen!.map((_, j) => liste[j] ?? ""); n[k] = o; setze(n); }} />
+                                {o}
+                              </label>
+                            );
+                          })}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
               {(f.typ === "r" || f.typ === "c") && (
                 <fieldset className="grid gap-3" aria-labelledby="frage">
                   {f.optionen!.map((o) => {
@@ -102,7 +155,7 @@ export function Assistent({ name, lauf, fragen: FRAGEN, w3f }: { name: string; l
                 <li key={q.id}>
                   <button onClick={() => setI(k)} className="w-full py-4 text-left">
                     <span className="block text-sm text-white/50">{q.text}</span>
-                    <span className="mt-1 block whitespace-pre-wrap">{leer(v) ? <em className="text-white/30">keine Angabe</em> : Array.isArray(v) ? v.join(", ") : v}</span>
+                    <span className="mt-1 block whitespace-pre-wrap">{leer(v) ? <em className="text-white/30">keine Angabe</em> : q.typ === "m" && Array.isArray(v) ? q.zeilen!.map((z, j) => `${z}: ${v[j] || "–"}`).join("\n") : Array.isArray(v) ? v.join(", ") : v}</span>
                   </button>
                 </li>
               ))}
@@ -113,7 +166,7 @@ export function Assistent({ name, lauf, fragen: FRAGEN, w3f }: { name: string; l
       </AnimatePresence>
 
       <footer className="mx-auto mt-10 flex w-full max-w-2xl items-center justify-between pb-4">
-        <button onClick={zurueck} disabled={i === 0} className="h-12 rounded-full px-6 text-white/70 transition hover:text-white disabled:opacity-0">Zurück</button>
+        <button onClick={zurueck} disabled={i === 0 && !lesen} className="h-12 rounded-full px-6 text-white/70 transition hover:text-white disabled:opacity-0">Zurück</button>
         {uebersicht ? (
           <button onClick={absenden} disabled={status === "sendet"} className="h-12 rounded-full bg-violett px-8 font-medium transition hover:bg-[#7258e6] disabled:opacity-60">
             {status === "sendet" ? "Wird gesendet…" : "Antworten absenden"}

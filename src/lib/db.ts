@@ -2,7 +2,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { cookies } from "next/headers";
 import { sha256 } from "./krypto";
 
-export type Durchgang = { id: string; name: string; pw_hash: string | null; pw_salt: string | null; status: string; erstellt: number; aktiviert: number | null; abgegeben: number | null };
+export type Durchgang = { id: string; name: string; pw_hash: string | null; pw_salt: string | null; status: string; fragen_id: string; erstellt: number; aktiviert: number | null; abgegeben: number | null };
 
 export async function db(): Promise<D1Database> {
   const { env } = await getCloudflareContext({ async: true });

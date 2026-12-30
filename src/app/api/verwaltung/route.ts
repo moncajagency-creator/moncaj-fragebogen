@@ -29,20 +29,22 @@ export async function resetQuestionnaire(d: D1Database, id: string) {
 }
 
 export async function POST(req: Request) {
-  const b = (await req.json().catch(() => ({}))) as { key?: string; aktion?: string; id?: string; name?: string };
+  const b = (await req.json().catch(() => ({}))) as { key?: string; aktion?: string; id?: string; name?: string; fragen?: string };
   if (!(await berechtigt(b.key))) return NextResponse.json({ ok: false }, { status: 401 });
   const d = await db();
   const id = String(b.id ?? "");
   switch (b.aktion) {
     case "liste": {
-      const r = await d.prepare("SELECT id,name,status,erstellt,aktiviert,abgegeben FROM durchgang ORDER BY erstellt DESC").all<Durchgang>();
+      const r = await d.prepare("SELECT id,name,status,fragen_id,erstellt,aktiviert,abgegeben FROM durchgang ORDER BY erstellt DESC").all<Durchgang>();
       return NextResponse.json({ ok: true, liste: r.results });
     }
     case "neu": {
       const name = String(b.name ?? "").trim().slice(0, 40);
       if (!name) return NextResponse.json({ ok: false }, { status: 400 });
+      const satz = String(b.fragen ?? "standard").trim() || "standard";
+      if (!(await d.prepare("SELECT 1 FROM fragen WHERE id=?").bind(satz).first())) return NextResponse.json({ ok: false, fehler: "Fragensatz unbekannt" }, { status: 400 });
       const nid = zufall(8);
-      await d.prepare("INSERT INTO durchgang(id,name,status,erstellt) VALUES(?,?,'entwurf',?)").bind(nid, name, Date.now()).run();
+      await d.prepare("INSERT INTO durchgang(id,name,status,fragen_id,erstellt) VALUES(?,?,'entwurf',?,?)").bind(nid, name, satz, Date.now()).run();
       return NextResponse.json({ ok: true, id: nid, passwort: await neuesPw(d, nid) });
     }
     case "aktivieren": {
@@ -62,7 +64,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true, passwort: await resetQuestionnaire(d, id) });
     case "antworten": {
       const r = await d.prepare("SELECT daten,zeit FROM antwort WHERE durchgang_id=?").bind(id).first<{ daten: string; zeit: number }>();
-      return NextResponse.json({ ok: true, antwort: r ? { zeit: r.zeit, daten: JSON.parse(r.daten) } : null, fragen: await ladeFragen() });
+      const dg = await d.prepare("SELECT fragen_id FROM durchgang WHERE id=?").bind(id).first<{ fragen_id: string }>();
+      return NextResponse.json({ ok: true, antwort: r ? { zeit: r.zeit, daten: JSON.parse(r.daten) } : null, fragen: await ladeFragen(dg?.fragen_id || "standard") });
     }
   }
   return NextResponse.json({ ok: false }, { status: 400 });

@@ -8,12 +8,13 @@ export async function POST(req: Request) {
   if (!run) return NextResponse.json({ ok: false }, { status: 401 });
   const body = (await req.json().catch(() => null)) as Record<string, string | string[]> | null;
   if (!body) return NextResponse.json({ ok: false }, { status: 400 });
-  const FRAGEN = await ladeFragen();
+  const FRAGEN = await ladeFragen(run.fragen_id || "standard");
   if (!FRAGEN.length) return NextResponse.json({ ok: false }, { status: 500 });
   const daten: Record<string, string | string[]> = {};
   for (const f of FRAGEN) {
     const v = body[f.id];
-    if (Array.isArray(v)) daten[f.id] = v.filter((x) => f.optionen?.includes(x));
+    if (Array.isArray(v) && f.typ === "m") daten[f.id] = (f.zeilen ?? []).map((_, k) => (typeof v[k] === "string" && f.optionen?.includes(v[k]) ? v[k] : ""));
+    else if (Array.isArray(v)) daten[f.id] = v.filter((x) => f.optionen?.includes(x));
     else if (typeof v === "string") daten[f.id] = v.slice(0, 5000);
   }
   // Alle Fragen sind Pflicht, Format wird hier genauso geprüft wie im Browser

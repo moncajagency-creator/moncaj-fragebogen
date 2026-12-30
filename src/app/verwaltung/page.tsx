@@ -8,6 +8,7 @@ export default function Verwaltung() {
   const [key, setKey] = useState("");
   const [liste, setListe] = useState<Zeile[] | null>(null);
   const [name, setName] = useState("");
+  const [satz, setSatz] = useState("standard");
   const [info, setInfo] = useState("");
   const [antw, setAntw] = useState<Record<string, unknown> | null>(null);
   const [FRAGEN, setFragen] = useState<{ id: string; text: string }[]>([]);
@@ -37,9 +38,11 @@ export default function Verwaltung() {
         </form>
       ) : (
         <>
-          <form className="mt-8 flex gap-3" onSubmit={(e) => { e.preventDefault(); if (name.trim()) { tun("neu", { name }); setName(""); } }}>
+          <form className="mt-8 flex gap-3" onSubmit={(e) => { e.preventDefault(); if (name.trim()) { tun("neu", { name, fragen: satz.trim() || "standard" }); setName(""); } }}>
             <label className="sr-only" htmlFor="n">Vorname</label>
             <input id="n" value={name} onChange={(e) => setName(e.target.value)} placeholder="Vorname der Person" className="h-12 flex-1 rounded-full border border-white/15 bg-white/[.04] px-5" />
+            <label className="sr-only" htmlFor="s">Fragensatz</label>
+            <input id="s" value={satz} onChange={(e) => setSatz(e.target.value)} placeholder="Fragensatz" title="Fragensatz (Standard: standard)" className="h-12 w-36 rounded-full border border-white/15 bg-white/[.04] px-5" />
             <button className="h-12 rounded-full bg-violett px-6">Entwurf anlegen</button>
           </form>
           {info && <p role="status" className="mt-4 rounded-xl bg-violett/20 p-4 font-mono">{info}</p>}
