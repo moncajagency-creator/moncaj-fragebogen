@@ -6,6 +6,7 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "d1_databases": [{ "binding": "DB", "database_name": "moncaj-portal", "database_id": "c41a35b7-cd42-4485-8b95-461278f1a7ab", "migrations_dir": "migrations" }],
-  "workers_dev": false,
+  "workers_dev": true,
+  "preview_urls": false,
   "observability": { "enabled": false }
 }
