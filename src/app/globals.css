@@ -1,0 +1,21 @@
+@import "tailwindcss";
+@import "@fontsource-variable/montserrat";
+
+@theme {
+  --color-nacht: #05030A;
+  --color-tief: #100A24;
+  --color-violett: #6246D8;
+  --color-flieder: #B8A8FF;
+  --font-sans: "Montserrat Variable", system-ui, sans-serif;
+}
+
+html { background: var(--color-nacht); color: #fff; }
+body { font-family: var(--font-sans); }
+.buehne {
+  background:
+    radial-gradient(60rem 40rem at 50% -10%, rgba(98,70,216,.28), transparent 60%),
+    radial-gradient(40rem 30rem at 100% 110%, rgba(184,168,255,.10), transparent 60%),
+    var(--color-nacht);
+}
+:focus-visible { outline: 2px solid var(--color-flieder); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation: none !important; transition: none !important; } }

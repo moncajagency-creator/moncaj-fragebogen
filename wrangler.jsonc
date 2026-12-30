@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "moncaj-portal",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "d1_databases": [{ "binding": "DB", "database_name": "moncaj-portal", "database_id": "c41a35b7-cd42-4485-8b95-461278f1a7ab", "migrations_dir": "migrations" }],
+  "workers_dev": false,
+  "observability": { "enabled": false }
+}

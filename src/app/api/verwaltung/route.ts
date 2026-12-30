@@ -1,0 +1,69 @@
+import { NextResponse } from "next/server";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { db, type Durchgang } from "@/lib/db";
+import { ladeFragen } from "@/lib/fragen";
+import { gleich, neuesPasswort, pwHash, sha256, zufall } from "@/lib/krypto";
+
+async function berechtigt(key: unknown) {
+  const { env } = await getCloudflareContext({ async: true });
+  const soll = (env as unknown as { ADMIN_KEY?: string }).ADMIN_KEY;
+  if (!soll || typeof key !== "string") return false;
+  return gleich(await sha256(key), await sha256(soll));
+}
+
+async function neuesPw(d: D1Database, id: string) {
+  const pw = neuesPasswort();
+  const salt = zufall(16);
+  await d.prepare("UPDATE durchgang SET pw_hash=?, pw_salt=? WHERE id=?").bind(await pwHash(pw, salt), salt, id).run();
+  return pw;
+}
+
+// resetQuestionnaire(runId): neues Passwort, Antworten und Sitzungen weg, zurück auf Entwurf
+export async function resetQuestionnaire(d: D1Database, id: string) {
+  await d.batch([
+    d.prepare("DELETE FROM antwort WHERE durchgang_id=?").bind(id),
+    d.prepare("DELETE FROM sitzung WHERE durchgang_id=?").bind(id),
+    d.prepare("UPDATE durchgang SET status='entwurf', abgegeben=NULL, aktiviert=NULL WHERE id=?").bind(id),
+  ]);
+  return neuesPw(d, id);
+}
+
+export async function POST(req: Request) {
+  const b = (await req.json().catch(() => ({}))) as { key?: string; aktion?: string; id?: string; name?: string };
+  if (!(await berechtigt(b.key))) return NextResponse.json({ ok: false }, { status: 401 });
+  const d = await db();
+  const id = String(b.id ?? "");
+  switch (b.aktion) {
+    case "liste": {
+      const r = await d.prepare("SELECT id,name,status,erstellt,aktiviert,abgegeben FROM durchgang ORDER BY erstellt DESC").all<Durchgang>();
+      return NextResponse.json({ ok: true, liste: r.results });
+    }
+    case "neu": {
+      const name = String(b.name ?? "").trim().slice(0, 40);
+      if (!name) return NextResponse.json({ ok: false }, { status: 400 });
+      const nid = zufall(8);
+      await d.prepare("INSERT INTO durchgang(id,name,status,erstellt) VALUES(?,?,'entwurf',?)").bind(nid, name, Date.now()).run();
+      return NextResponse.json({ ok: true, id: nid, passwort: await neuesPw(d, nid) });
+    }
+    case "aktivieren": {
+      await d.batch([
+        d.prepare("UPDATE durchgang SET status='deaktiviert' WHERE status='aktiv'"),
+        d.prepare("UPDATE durchgang SET status='aktiv', aktiviert=? WHERE id=? AND status IN ('entwurf','deaktiviert') AND pw_hash IS NOT NULL").bind(Date.now(), id),
+      ]);
+      return NextResponse.json({ ok: true });
+    }
+    case "deaktivieren":
+      await d.batch([
+        d.prepare("UPDATE durchgang SET status='deaktiviert' WHERE id=? AND status='aktiv'").bind(id),
+        d.prepare("DELETE FROM sitzung WHERE durchgang_id=?").bind(id),
+      ]);
+      return NextResponse.json({ ok: true });
+    case "zuruecksetzen":
+      return NextResponse.json({ ok: true, passwort: await resetQuestionnaire(d, id) });
+    case "antworten": {
+      const r = await d.prepare("SELECT daten,zeit FROM antwort WHERE durchgang_id=?").bind(id).first<{ daten: string; zeit: number }>();
+      return NextResponse.json({ ok: true, antwort: r ? { zeit: r.zeit, daten: JSON.parse(r.daten) } : null, fragen: await ladeFragen() });
+    }
+  }
+  return NextResponse.json({ ok: false }, { status: 400 });
+}
