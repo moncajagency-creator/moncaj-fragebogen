@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Auge } from "../../components/Auge";
 
 type Zeile = { id: string; name: string; status: string; erstellt: number; abgegeben: number | null };
 const zeit = (t: number | null) => (t ? new Date(t).toLocaleString("de-DE", { timeZone: "Europe/Berlin" }) : "–");
 
 export default function Verwaltung() {
   const [key, setKey] = useState("");
+  const [zeigen, setZeigen] = useState(false);
   const [liste, setListe] = useState<Zeile[] | null>(null);
   const [name, setName] = useState("");
   const [satz, setSatz] = useState("standard");
@@ -37,7 +39,10 @@ export default function Verwaltung() {
       {!liste ? (
         <form className="mt-8 flex gap-3" onSubmit={(e) => { e.preventDefault(); laden(); }}>
           <label className="sr-only" htmlFor="k">Admin-Passwort</label>
-          <input id="k" type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Admin-Passwort" className="h-12 flex-1 rounded-full border border-white/15 bg-white/[.04] px-5" />
+          <div className="relative flex-1">
+            <input id="k" type={zeigen ? "text" : "password"} value={key} onChange={(e) => setKey(e.target.value)} placeholder="Admin-Passwort" className="h-12 w-full rounded-full border border-white/15 bg-white/[.04] pl-5 pr-14" />
+            <Auge sichtbar={zeigen} umschalten={() => setZeigen((v) => !v)} />
+          </div>
           <button className="h-12 rounded-full bg-violett px-6">Öffnen</button>
         </form>
       ) : (
