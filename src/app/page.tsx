@@ -1,10 +1,6 @@
-import { aktiverDurchgang } from "@/lib/db";
 import { Kopf, Schloss } from "../components/Kopf";
 import { Fuss } from "../components/Fuss";
-import { Zugang } from "../components/Zugang";
 import { BEREICHE, KONTAKT } from "@/lib/seite";
-
-export const dynamic = "force-dynamic";
 
 const LEISTUNGEN = [
   { titel: "Short-Form Content", punkte: ["Clips für TikTok, Reels und Shorts", "Aus Drehs, Livestreams und Interviews", "Hook, Untertitel, Format je Plattform"], icon: "M4 5h16v14H4zM10 9l5 3-5 3z" },
@@ -23,24 +19,14 @@ const ABLAUF = [
   { titel: "Auswerten", text: "Zahlen, Feedback jeden Sonntag, Konzept-Meeting pro Quartal." },
 ];
 
-export default async function Home() {
-  const run = await aktiverDurchgang();
+export default function Home() {
   return (
     <>
       <Kopf />
       <main className="flex-1">
-        {/* Hero: mit aktivem Fragebogen direkt der Einstieg, sonst die Agentur */}
+        {/* Hero: immer neutral, der Fragebogen hat eine eigene Adresse (/fragebogen) */}
         <section className="relative isolate mx-auto flex min-h-[calc(100dvh-5rem)] max-w-6xl flex-col items-center justify-center px-5 py-16 text-center sm:px-8">
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 -z-10 mx-auto h-[36rem] max-w-4xl -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(98,70,216,.32),transparent)] blur-2xl" />
-          {run ? (
-            <div className="auf w-full max-w-md">
-              <img src="/zeichen.svg" alt="" className="mx-auto mb-10 h-14 w-auto" />
-              <h1 className="text-3xl font-light tracking-tight sm:text-4xl">Herzlich willkommen</h1>
-              <p className="mt-2 text-4xl font-semibold tracking-tight text-flieder sm:text-5xl">{run.name}</p>
-              <p className="mt-6 text-sm text-white/60">Gib dein Passwort ein, um deinen Fragebogen zu starten.</p>
-              <div className="mt-8"><Zugang autoFocus /></div>
-            </div>
-          ) : (
             <div className="auf flex flex-col items-center">
               <p className="rounded-full border border-flieder/25 bg-violett/10 whitespace-nowrap px-4 py-1.5 text-[10px] uppercase tracking-[.18em] text-flieder sm:text-[11px] sm:tracking-[.3em]">Creator- &amp; Social-Media-Agentur</p>
               <h1 className="mt-8 max-w-4xl text-4xl font-semibold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
@@ -54,7 +40,6 @@ export default async function Home() {
                 <a href={`mailto:${KONTAKT}`} className="rounded-full border border-white/15 bg-white/[.04] px-7 py-3.5 text-sm font-semibold text-white transition hover:border-flieder/60">Kontakt aufnehmen</a>
               </div>
             </div>
-          )}
           <a href="#leistungen" aria-label="Weiter nach unten" className="absolute bottom-6 text-white/30 transition hover:text-flieder">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="schweben"><path d="M6 9l6 6 6-6" /></svg>
           </a>
@@ -115,13 +100,15 @@ export default async function Home() {
               </a>
             ))}
           </div>
-          {!run && <div className="karte mt-4 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+          <div className="karte mt-4 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div>
               <h3 className="font-semibold">Fragebogen</h3>
-              <p className="mt-1 text-sm text-white/60">Du hast ein Passwort von uns bekommen? Hier geht es zu deinem Fragebogen.</p>
+              <p className="mt-1 text-sm text-white/60">Du hast ein Passwort von uns bekommen? Hier geht es zu deinem Fragebogen, dort gibst du es ein.</p>
             </div>
-            <div className="w-full md:max-w-sm"><Zugang /></div>
-          </div>}
+            <a href="/fragebogen" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[.04] px-6 py-3 text-sm font-semibold transition hover:border-flieder/60">Zum Fragebogen
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+          </div>
         </Abschnitt>
 
         <Abschnitt id="kontakt" marke="Kontakt" titel="Lass uns sprechen">
