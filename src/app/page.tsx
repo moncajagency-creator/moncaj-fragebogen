@@ -23,8 +23,6 @@ const ABLAUF = [
   { titel: "Auswerten", text: "Zahlen, Feedback jeden Sonntag, Konzept-Meeting pro Quartal." },
 ];
 
-const NISCHEN = ["Sport", "Gaming", "Musik", "Content Creator"];
-
 export default async function Home() {
   const run = await aktiverDurchgang();
   return (
@@ -84,11 +82,10 @@ export default async function Home() {
               <p className="text-white/70">Dann melde dich bei uns. Wir treffen uns, hören uns deine Idee und dein Konzept an und arbeiten gemeinsam daran, daraus deinen Erfolg zu machen.</p>
               <a href={`mailto:${KONTAKT}`} className="mt-6 inline-flex rounded-full bg-violett px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#7258e6]">Idee vorstellen</a>
             </div>
-            <div>
-              <p className="text-[11px] uppercase tracking-[.25em] text-white/40">Unser Fokus</p>
-              <ul className="mt-3 flex flex-wrap gap-2.5">
-                {NISCHEN.map((n) => <li key={n} className="rounded-full border border-flieder/30 bg-violett/10 px-5 py-2.5 text-sm font-medium text-white">{n}</li>)}
-              </ul>
+            <div className="max-w-sm rounded-2xl border border-flieder/25 bg-violett/10 p-6">
+              <p className="text-[11px] uppercase tracking-[.25em] text-flieder">Offen für alle</p>
+              <p className="mt-3 text-lg font-semibold leading-snug">Egal, welche Branche oder Tätigkeit.</p>
+              <p className="mt-2 text-sm text-white/60">Entscheidend ist dein Talent, nicht deine Reichweite.</p>
             </div>
           </div>
         </Abschnitt>
