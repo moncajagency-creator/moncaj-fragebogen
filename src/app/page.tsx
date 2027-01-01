@@ -78,12 +78,18 @@ export default async function Home() {
           </div>
         </Abschnitt>
 
-        <Abschnitt id="fuer-wen" marke="Für wen" titel="Talente mit Potenzial, nicht nur mit Reichweite">
-          <div className="karte flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <p className="max-w-xl text-white/65">Wir starten bewusst klein und arbeiten eng mit wenigen Talenten. Unser Fokus liegt auf vier Bereichen:</p>
-            <ul className="flex flex-wrap gap-2.5">
-              {NISCHEN.map((n) => <li key={n} className="rounded-full border border-flieder/30 bg-violett/10 px-5 py-2.5 text-sm font-medium text-white">{n}</li>)}
-            </ul>
+        <Abschnitt id="fuer-wen" marke="Für wen" titel="Du hast ein Talent oder eine Idee?">
+          <div className="karte flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-xl">
+              <p className="text-white/70">Dann melde dich bei uns. Wir treffen uns, hören uns deine Idee und dein Konzept an und arbeiten gemeinsam daran, daraus deinen Erfolg zu machen.</p>
+              <a href={`mailto:${KONTAKT}`} className="mt-6 inline-flex rounded-full bg-violett px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#7258e6]">Idee vorstellen</a>
+            </div>
+            <div>
+              <p className="text-[11px] uppercase tracking-[.25em] text-white/40">Unser Fokus</p>
+              <ul className="mt-3 flex flex-wrap gap-2.5">
+                {NISCHEN.map((n) => <li key={n} className="rounded-full border border-flieder/30 bg-violett/10 px-5 py-2.5 text-sm font-medium text-white">{n}</li>)}
+              </ul>
+            </div>
           </div>
         </Abschnitt>
 
