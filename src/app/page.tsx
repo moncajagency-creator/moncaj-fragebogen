@@ -1,5 +1,6 @@
 import { Kopf, Schloss } from "../components/Kopf";
 import { Fuss } from "../components/Fuss";
+import { Einblenden } from "../components/Einblenden";
 import { BEREICHE, KONTAKT } from "@/lib/seite";
 
 const LEISTUNGEN = [
@@ -24,26 +25,33 @@ export default function Home() {
     <>
       <Kopf />
       <main className="flex-1">
-        {/* Hero: immer neutral, der Fragebogen hat eine eigene Adresse (/fragebogen) */}
-        <section className="relative isolate mx-auto flex min-h-[calc(100dvh-5rem)] max-w-6xl flex-col items-center justify-center px-5 py-16 text-center sm:px-8">
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 -z-10 mx-auto h-[36rem] max-w-4xl -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(98,70,216,.32),transparent)] blur-2xl" />
-            <div className="auf flex flex-col items-center">
-              <p className="rounded-full border border-flieder/25 bg-violett/10 whitespace-nowrap px-4 py-1.5 text-[10px] uppercase tracking-[.18em] text-flieder sm:text-[11px] sm:tracking-[.3em]">Creator- &amp; Social-Media-Agentur</p>
-              <h1 className="mt-8 max-w-4xl text-4xl font-semibold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
-                Wir machen aus Talent <span className="bg-gradient-to-r from-flieder to-violett bg-clip-text text-transparent">sichtbaren Content.</span>
-              </h1>
-              <p className="mt-7 max-w-2xl text-base leading-relaxed text-white/65 sm:text-lg">
-                Strategie, Dreh, Schnitt und Betreuung aus einer Hand, für Creator, Influencer und Unternehmen.
-              </p>
-              <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-                <a href="#leistungen" className="rounded-full bg-violett px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-[#7258e6]">Was wir machen</a>
-                <a href={`mailto:${KONTAKT}`} className="rounded-full border border-white/15 bg-white/[.04] px-7 py-3.5 text-sm font-semibold text-white transition hover:border-flieder/60">Kontakt aufnehmen</a>
-              </div>
-            </div>
-          <a href="#leistungen" aria-label="Weiter nach unten" className="absolute bottom-6 text-white/30 transition hover:text-flieder">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="schweben"><path d="M6 9l6 6 6-6" /></svg>
-          </a>
+        {/* Markenband: Schriftzug groß und mittig unter der Leiste, Licht wie im Banner */}
+        <section aria-label="MONCAJ Agency" className="markenband relative isolate overflow-hidden border-b border-white/[.06]">
+          <img src="/zeichen-weiss.svg" alt="" aria-hidden className="pointer-events-none absolute -left-24 top-1/2 -z-10 h-[140%] w-auto -translate-y-1/2 opacity-[.035]" />
+          <div className="auf mx-auto flex max-w-6xl flex-col items-center px-5 py-14 sm:py-20">
+            <img src="/logo.svg" alt="MONCAJ Agency – Beyond Creativity" className="leuchten h-16 w-auto sm:h-24 lg:h-28" />
+          </div>
         </section>
+
+        {/* Hero: immer neutral, der Fragebogen hat eine eigene Adresse (/fragebogen) */}
+        <section className="relative isolate mx-auto flex max-w-6xl flex-col items-center px-5 pb-20 pt-16 text-center sm:px-8 sm:pb-28 sm:pt-24">
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 -z-10 mx-auto h-[30rem] max-w-4xl -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(98,70,216,.22),transparent)] blur-2xl" />
+          <div className="auf flex flex-col items-center">
+            <p className="rounded-full border border-flieder/25 bg-violett/10 whitespace-nowrap px-4 py-1.5 text-[10px] uppercase tracking-[.18em] text-flieder sm:text-[11px] sm:tracking-[.3em]">Creator- &amp; Social-Media-Agentur</p>
+            <h1 className="mt-8 max-w-4xl text-4xl font-semibold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
+              Wir machen aus Talent <span className="bg-gradient-to-r from-flieder to-violett bg-clip-text text-transparent">sichtbaren Content.</span>
+            </h1>
+            <p className="mt-7 max-w-2xl text-base leading-relaxed text-white/65 sm:text-lg">
+              Strategie, Dreh, Schnitt und Betreuung aus einer Hand, für Creator, Influencer und Unternehmen.
+            </p>
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+              <a href="#leistungen" className="rounded-full bg-violett px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-[#7258e6]">Was wir machen</a>
+              <a href={`mailto:${KONTAKT}`} className="rounded-full border border-white/15 bg-white/[.04] px-7 py-3.5 text-sm font-semibold text-white transition hover:border-flieder/60">Kontakt aufnehmen</a>
+            </div>
+          </div>
+        </section>
+
+        <Trenner />
 
         <Abschnitt id="leistungen" marke="Leistungen" titel="Was wir machen">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -61,6 +69,8 @@ export default function Home() {
           </div>
         </Abschnitt>
 
+        <Trenner />
+
         <Abschnitt id="fuer-wen" marke="Für wen" titel="Du hast ein Talent oder eine Idee?">
           <div className="karte flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-xl">
@@ -75,6 +85,8 @@ export default function Home() {
           </div>
         </Abschnitt>
 
+        <Trenner />
+
         <Abschnitt id="ablauf" marke="Ablauf" titel="So arbeiten wir zusammen">
           <ol className="grid gap-4 md:grid-cols-5">
             {ABLAUF.map((s, i) => (
@@ -86,6 +98,8 @@ export default function Home() {
             ))}
           </ol>
         </Abschnitt>
+
+        <Trenner />
 
         <Abschnitt id="bereiche" marke="Bereiche" titel="Für Talente und Team">
           <div className="grid gap-4 md:grid-cols-3">
@@ -111,14 +125,23 @@ export default function Home() {
           </div>
         </Abschnitt>
 
+        <Trenner />
+
         <Abschnitt id="kontakt" marke="Kontakt" titel="Lass uns sprechen">
-          <div className="karte relative overflow-hidden text-center">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_20rem_at_50%_120%,rgba(98,70,216,.35),transparent_70%)]" />
-            <p className="relative mx-auto max-w-lg text-white/65">Du willst mit uns arbeiten oder hast eine Frage? Schreib uns, wir melden uns persönlich.</p>
-            <a href={`mailto:${KONTAKT}`} className="relative mt-8 inline-flex items-center gap-3 rounded-full bg-violett px-7 py-3.5 text-sm font-semibold transition hover:bg-[#7258e6]">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
-              {KONTAKT}
-            </a>
+          <div className="karte relative grid items-center gap-10 overflow-hidden md:grid-cols-2">
+            <img src="/zeichen-weiss.svg" alt="" aria-hidden className="pointer-events-none absolute -bottom-16 -right-10 h-72 w-auto opacity-[.04]" />
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_20rem_at_20%_120%,rgba(98,70,216,.30),transparent_70%)]" />
+            <div className="relative text-center md:text-left">
+              <p className="mx-auto max-w-md text-white/65 md:mx-0">Du willst mit uns arbeiten oder hast eine Frage? Schreib uns, wir melden uns persönlich.</p>
+              <a href={`mailto:${KONTAKT}`} className="mt-8 inline-flex items-center gap-3 rounded-full bg-violett px-7 py-3.5 text-sm font-semibold transition hover:bg-[#7258e6]">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
+                {KONTAKT}
+              </a>
+            </div>
+            <div className="relative mx-auto w-full max-w-sm [perspective:1200px]">
+              <img src="/visitenkarte.webp" alt="Visitenkarte MONCAJ Agency" width={1000} height={647} loading="lazy"
+                className="karte-3d w-full rounded-2xl shadow-[0_30px_80px_-20px_rgba(98,70,216,.55)] ring-1 ring-white/10" />
+            </div>
           </div>
         </Abschnitt>
       </main>
@@ -130,9 +153,24 @@ export default function Home() {
 function Abschnitt({ id, marke, titel, children }: { id: string; marke: string; titel: string; children: React.ReactNode }) {
   return (
     <section id={id} className="mx-auto max-w-6xl scroll-mt-24 px-5 py-16 sm:px-8 sm:py-24">
-      <p className="text-[11px] uppercase tracking-[.3em] text-flieder">{marke}</p>
-      <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{titel}</h2>
-      <div className="mt-10">{children}</div>
+      <Einblenden>
+        <p className="text-[11px] uppercase tracking-[.3em] text-flieder">{marke}</p>
+        <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{titel}</h2>
+      </Einblenden>
+      <Einblenden className="mt-10">{children}</Einblenden>
     </section>
+  );
+}
+
+/** Trenner im Stil des Zeichens: Linien mit dem Diagonalschnitt des M, in der Mitte das Zeichen. */
+function Trenner() {
+  return (
+    <div aria-hidden className="mx-auto flex max-w-6xl items-center gap-5 px-5 sm:px-8">
+      <span className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-flieder/40" />
+      <span className="h-px w-8 -rotate-[24deg] bg-flieder/60" />
+      <img src="/zeichen.svg" alt="" className="h-7 w-auto opacity-70" />
+      <span className="h-px w-8 -rotate-[24deg] bg-flieder/60" />
+      <span className="h-px flex-1 bg-gradient-to-l from-transparent via-white/10 to-flieder/40" />
+    </div>
   );
 }

@@ -29,7 +29,7 @@ export function Kopf() {
     <header className={`sticky top-0 z-40 transition-colors ${gescrollt || offen ? "border-b border-white/[.07] bg-nacht/80 backdrop-blur-xl" : "border-b border-transparent"}`}>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:h-20 sm:px-8">
         <Link href="/" aria-label="MONCAJ Agency, Startseite" className="shrink-0">
-          <img src="/logo.svg" alt="MONCAJ Agency" className="h-7 w-auto sm:h-8" />
+          <img src="/zeichen.svg" alt="MONCAJ Agency" className="h-10 w-auto sm:h-11" />
         </Link>
 
         <nav aria-label="Hauptmenü" className="hidden items-center gap-1 lg:flex">
