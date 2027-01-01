@@ -37,3 +37,14 @@ a.karte:hover, article.karte:hover { border-color: rgba(184,168,255,.35); transf
 .recht p, .recht li { margin-top: .75rem; color: rgba(255,255,255,.68); line-height: 1.7; font-size: .95rem; }
 .recht ul { list-style: disc; padding-left: 1.25rem; }
 .recht a { color: var(--color-flieder); }
+.markenband {
+  background:
+    radial-gradient(38rem 22rem at 28% 55%, rgba(98,70,216,.55), transparent 70%),
+    linear-gradient(90deg, #2a1d63 0%, #150e33 45%, #05030A 100%);
+}
+.leuchten { filter: drop-shadow(0 0 24px rgba(184,168,255,.35)); }
+.einblenden { opacity: 0; transform: translateY(22px); transition: opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1); }
+.einblenden.da { opacity: 1; transform: none; }
+.karte-3d { transform: rotateY(-14deg) rotateX(6deg); transition: transform .6s cubic-bezier(.22,1,.36,1); }
+.karte-3d:hover { transform: rotateY(-4deg) rotateX(2deg); }
+@media (prefers-reduced-motion: reduce) { .einblenden { opacity: 1; transform: none; } .karte-3d { transform: none; } }
