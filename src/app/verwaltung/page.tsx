@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Zeile = { id: string; name: string; status: string; erstellt: number; abgegeben: number | null };
 const zeit = (t: number | null) => (t ? new Date(t).toLocaleString("de-DE", { timeZone: "Europe/Berlin" }) : "–");
@@ -16,10 +16,14 @@ export default function Verwaltung() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async function api(aktion: string, x: Record<string, string> = {}): Promise<any> {
     const r = await fetch("/api/verwaltung", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key, aktion, ...x }) });
-    if (r.status === 401) { setInfo("Schlüssel falsch."); setListe(null); return null; }
+    if (r.status === 429) { setInfo("Zu viele Versuche. Bitte in 15 Minuten noch einmal."); setListe(null); return null; }
+    if (r.status === 401) { if (key) setInfo("Passwort falsch."); setListe(null); return null; }
     return r.json();
   }
   async function laden() { const r = await api("liste"); if (r) setListe(r.liste); }
+  // Schon als Admin angemeldet (Redaktionsplan/Analysen)? Dann direkt öffnen.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { const t = setTimeout(laden, 0); return () => clearTimeout(t); }, []);
   async function tun(aktion: string, x: Record<string, string>) {
     const r = await api(aktion, x);
     if (r?.passwort) setInfo(`Passwort (wird nur jetzt angezeigt): ${r.passwort}`);
@@ -32,8 +36,8 @@ export default function Verwaltung() {
       <h1 className="text-2xl font-semibold">Verwaltung</h1>
       {!liste ? (
         <form className="mt-8 flex gap-3" onSubmit={(e) => { e.preventDefault(); laden(); }}>
-          <label className="sr-only" htmlFor="k">Verwaltungsschlüssel</label>
-          <input id="k" type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Verwaltungsschlüssel" className="h-12 flex-1 rounded-full border border-white/15 bg-white/[.04] px-5" />
+          <label className="sr-only" htmlFor="k">Admin-Passwort</label>
+          <input id="k" type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Admin-Passwort" className="h-12 flex-1 rounded-full border border-white/15 bg-white/[.04] px-5" />
           <button className="h-12 rounded-full bg-violett px-6">Öffnen</button>
         </form>
       ) : (

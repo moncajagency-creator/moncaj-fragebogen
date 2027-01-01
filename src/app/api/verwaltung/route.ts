@@ -1,14 +1,19 @@
 import { NextResponse } from "next/server";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { adminKey, istAdmin } from "@/lib/redaktion";
+import { adminFehlversuch, adminGesperrt } from "@/lib/sperre";
 import { db, type Durchgang } from "@/lib/db";
 import { ladeFragen } from "@/lib/fragen";
 import { gleich, neuesPasswort, pwHash, sha256, zufall } from "@/lib/krypto";
 
-async function berechtigt(key: unknown) {
-  const { env } = await getCloudflareContext({ async: true });
-  const soll = (env as unknown as { ADMIN_KEY?: string }).ADMIN_KEY;
-  if (!soll || typeof key !== "string") return false;
-  return gleich(await sha256(key), await sha256(soll));
+/** Zugang: gültiges Admin-Cookie (vom Login) ODER Admin-Passwort, das über die gemeinsame Sperre läuft. */
+async function berechtigt(d: D1Database, req: Request, key: unknown): Promise<"ok" | "nein" | "gesperrt"> {
+  if (await istAdmin()) return "ok";
+  if (typeof key !== "string" || !key) return "nein";
+  if (await adminGesperrt(d, req)) return "gesperrt";
+  const soll = await adminKey();
+  if (soll && key.length < 200 && gleich(await sha256(key), await sha256(soll))) return "ok";
+  await adminFehlversuch(d, req);
+  return "nein";
 }
 
 async function neuesPw(d: D1Database, id: string) {
@@ -30,8 +35,9 @@ export async function resetQuestionnaire(d: D1Database, id: string) {
 
 export async function POST(req: Request) {
   const b = (await req.json().catch(() => ({}))) as { key?: string; aktion?: string; id?: string; name?: string; fragen?: string };
-  if (!(await berechtigt(b.key))) return NextResponse.json({ ok: false }, { status: 401 });
   const d = await db();
+  const z = await berechtigt(d, req, b.key);
+  if (z !== "ok") return NextResponse.json({ ok: false }, { status: z === "gesperrt" ? 429 : 401 });
   const id = String(b.id ?? "");
   switch (b.aktion) {
     case "liste": {
