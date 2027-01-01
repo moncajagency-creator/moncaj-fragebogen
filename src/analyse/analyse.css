@@ -26,3 +26,9 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{text-align
 fieldset{border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 14px;display:grid;gap:10px;margin:0}legend{padding:0 6px;font-size:13px;color:var(--l)}
 .drei{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 header a.zur{margin-left:auto;font-size:12px;color:var(--l);text-decoration:none}
+#einl{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:64px 24px}
+#einl .box{width:100%;max-width:28rem;text-align:center;animation:auf .7s cubic-bezier(.22,1,.36,1)}
+#einl .box .logo{margin-bottom:48px}
+#einl h1{font-size:30px;font-weight:300;letter-spacing:-.02em;margin:0}
+#einl .sub{margin:8px 0 0;font-size:36px;font-weight:600;letter-spacing:-.02em;color:var(--l)}
+#einl input{height:52px;border-radius:999px;padding:0 22px}

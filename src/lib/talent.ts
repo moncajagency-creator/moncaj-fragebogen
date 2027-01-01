@@ -1,13 +1,45 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { cookies } from "next/headers";
 import { db } from "./db";
-import { sha256 } from "./krypto";
+import { hmac } from "./redaktion";
+import { NextResponse } from "next/server";
+import { sha256, zufall } from "./krypto";
 
 export const TALENT_COOKIE = "__Host-moncaj-talent";
 export const TALENT_TAGE = 30;
 export type Talent = { id: string; name: string; aktiv: number };
 
-// Passwörter werden vom System zufällig erzeugt (60 Bit), daher reicht SHA-256 mit Präfix und ein direkter Index-Zugriff.
-export const pwSchluessel = (pw: string) => sha256("talent:" + pw.trim().toUpperCase());
+export const EINLADUNG_TAGE = 7;
+const GENERIERT = /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/i;
+
+async function pfeffer() {
+  const { env } = await getCloudflareContext({ async: true });
+  return (env as unknown as { TALENT_KEY?: string }).TALENT_KEY ?? "";
+}
+
+// Login nur mit Passwort: der Hash ist zugleich der Index. HMAC mit geheimem Schlüssel (Cloudflare-Secret TALENT_KEY),
+// damit auch selbst gewählte Passwörter aus einer kopierten Datenbank nicht durchprobiert werden können.
+// Alte Zugänge (SHA-256, vor 01.01.2027 abends) funktionieren weiter.
+export async function pwSchluessel(pw: string) {
+  const p = await pfeffer();
+  if (!p) return "";
+  const t = pw.trim();
+  return "h1:" + (await hmac(p, "talent:" + (GENERIERT.test(t) ? t.toUpperCase() : t)));
+}
+export async function pwKandidaten(pw: string) {
+  const t = pw.trim();
+  const k = [await pwSchluessel(t)].filter(Boolean);
+  if (GENERIERT.test(t)) k.push(await sha256("talent:" + t.toUpperCase()));
+  return k;
+}
+export function pwPruefen(pw: unknown): string | null {
+  if (typeof pw !== "string") return "Bitte ein Passwort eingeben.";
+  const t = pw.trim();
+  if (t.length < 10) return "Das Passwort muss mindestens 10 Zeichen haben.";
+  if (t.length > 100) return "Das Passwort ist zu lang.";
+  if (GENERIERT.test(t)) return "Bitte ein eigenes Passwort wählen.";
+  return null;
+}
 
 export async function sitzungsTalent() {
   const t = (await cookies()).get(TALENT_COOKIE)?.value;
@@ -48,3 +80,15 @@ export async function eintraegeVon(tid: string) {
   }
   return rows;
 }
+
+export async function anmelden(tid: string) {
+  const d = await db();
+  const jetzt = Date.now();
+  const token = zufall();
+  await d.prepare("DELETE FROM talent_sitzung WHERE laeuft_ab<?").bind(jetzt).run();
+  await d.prepare("INSERT INTO talent_sitzung(token_hash,talent_id,laeuft_ab) VALUES(?,?,?)").bind(await sha256(token), tid, jetzt + TALENT_TAGE * 864e5).run();
+  const res = NextResponse.json({ ok: true });
+  res.cookies.set(TALENT_COOKIE, token, { httpOnly: true, secure: true, sameSite: "strict", path: "/", maxAge: TALENT_TAGE * 86400 });
+  return res;
+}
+

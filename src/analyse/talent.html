@@ -13,6 +13,7 @@
 </head>
 <body>
 <div id="login" hidden><div class="box"><img src="/logo.svg" alt="MONCAJ Agency" class="logo"><h1>Willkommen</h1><p class="sub">Deine Analysen</p><form id="lf"><label for="pw" style="position:absolute;left:-9999px">Passwort</label><div class="feld"><input type="password" id="pw" placeholder="Passwort eingeben" autocomplete="current-password" autocapitalize="characters" required><button type="submit" aria-label="Weiter"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div><p id="lerr" role="alert"></p></form></div><p class="claim">BEYOND CREATIVITY.</p></div>
+<div id="einl" hidden><div class="box"><img src="/logo.svg" alt="MONCAJ Agency" class="logo"><h1 id="eh1">Willkommen</h1><p class="sub">Dein Passwort</p><form id="ef2" style="display:grid;gap:12px;padding:0;margin-top:40px;text-align:left"><p class="stand" style="margin:0 0 4px;text-align:center">Leg ein eigenes Passwort fest, mindestens 10 Zeichen. Damit meldest du dich künftig unter moncaj-agency.de/analyse an.</p><label>Neues Passwort<input type="password" id="np1" autocomplete="new-password" minlength="10" maxlength="100" required></label><label>Passwort wiederholen<input type="password" id="np2" autocomplete="new-password" minlength="10" maxlength="100" required></label><p id="eerr" class="hint" role="alert"></p><div class="btns"><button class="prim">Passwort speichern</button></div></form></div><p class="claim">BEYOND CREATIVITY.</p></div>
 <div id="app" hidden>
 <div class="vorschau" id="vb" hidden>Vorschau: So sieht das Talent seine Seite. Hier kann nichts geändert werden.</div>
 <header><div class="in"><img src="/logo.svg" alt="MONCAJ Agency"><span class="t">Analysen</span><button class="klein" id="aus" style="margin-left:auto">Abmelden</button></div></header>
@@ -56,7 +57,15 @@ $('#lf').onsubmit=async e=>{e.preventDefault();const r=await fetch('/api/analyse
 $('#aus').onclick=async()=>{await fetch('/api/analyse/login',{method:'DELETE'});rows={};showLogin()};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t&&!VOR)termin(t.dataset.t);const w=e.target.closest('[data-w]');if(w){wOff+=+w.dataset.w;render()}});
 $('#plus').onclick=()=>termin(null);addEventListener('hashchange',render);addEventListener('focus',()=>{if(!$('#app').hidden)pull()});
-pull();
+const EIN=(location.hash.match(/^#einladung=([0-9a-f]{48})$/)||[])[1];
+async function einladung(){history.replaceState(null,'',location.pathname);$('#einl').hidden=false;
+const r=await fetch('/api/analyse/einladung',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:EIN})});
+if(!r.ok){$('#ef2').hidden=true;$('#eh1').textContent='Link ungültig';$('#einl .sub').textContent='';$('#einl .box').insertAdjacentHTML('beforeend','<p class="stand" style="margin-top:24px;text-align:center">Dieser Link ist abgelaufen oder wurde schon benutzt. Bitte frag bei MONCAJ nach einem neuen Link.</p><p style="text-align:center;margin-top:16px"><a href="/analyse" style="color:var(--l)">Zur Anmeldung</a></p>');return}
+const j=await r.json();$('#eh1').textContent='Willkommen, '+j.name;$('#np1').focus();
+$('#ef2').onsubmit=async e=>{e.preventDefault();const a=$('#np1').value,b=$('#np2').value;if(a.trim().length<10)return $('#eerr').textContent='Mindestens 10 Zeichen.';if(a!==b)return $('#eerr').textContent='Die Passwörter sind nicht gleich.';
+const x=await fetch('/api/analyse/einladung',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:EIN,pw:a})});if(x.ok){$('#einl').hidden=true;toast('Passwort gespeichert');pull()}else{const y=await x.json().catch(()=>({}));$('#eerr').textContent=y.grund&&y.grund!=='ungueltig'?y.grund:'Der Link gilt nicht mehr. Bitte frag bei MONCAJ nach einem neuen.'}}}
+addEventListener('hashchange',()=>{if(/^#einladung=/.test(location.hash))location.reload()});
+if(EIN)einladung();else pull();
 </script>
 </body>
 </html>
