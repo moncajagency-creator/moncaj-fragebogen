@@ -38,6 +38,7 @@ export function Kopf() {
           <span className="mx-2 h-5 w-px bg-white/15" aria-hidden />
           <a href="/analyse" className={link}>Analyse</a>
           <a href="/analyse#kalender" className={link}>Kalender</a>
+          <a href="/fragebogen" className={link}>Fragebogen</a>
           <div className="relative" onMouseLeave={() => setAdmin(false)}>
             <button type="button" aria-expanded={admin} aria-haspopup="true" onClick={() => setAdmin((v) => !v)} onMouseEnter={() => setAdmin(true)}
               className="ml-1 inline-flex items-center gap-2 rounded-full border border-flieder/30 bg-violett/15 px-4 py-2 text-sm font-medium text-white transition hover:border-flieder/60 hover:bg-violett/30">
@@ -74,6 +75,7 @@ export function Kopf() {
           <Gruppe titel="Für Talente">
             <Zeile href="/analyse" titel="Analyse" zu={() => setOffen(false)} />
             <Zeile href="/analyse#kalender" titel="Kalender" zu={() => setOffen(false)} />
+            <Zeile href="/fragebogen" titel="Fragebogen" zu={() => setOffen(false)} />
           </Gruppe>
           <Gruppe titel="Admin · nur mit Login">
             {ADMIN_LINKS.map((a) => <Zeile key={a.href} {...a} zu={() => setOffen(false)} />)}

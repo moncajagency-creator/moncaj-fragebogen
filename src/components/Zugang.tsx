@@ -1,19 +1,17 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 
 /** Passwortfeld für den Fragebogen (gleicher Ablauf wie bisher: /api/login -> /fragebogen). */
 export function Zugang({ autoFocus = false }: { autoFocus?: boolean }) {
   const [pw, setPw] = useState("");
   const [fehler, setFehler] = useState("");
   const [laeuft, setLaeuft] = useState(false);
-  const router = useRouter();
   async function senden(e: React.FormEvent) {
     e.preventDefault();
     if (!pw.trim() || laeuft) return;
     setLaeuft(true); setFehler("");
     const r = await fetch("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ passwort: pw }) }).catch(() => null);
-    if (r?.ok) { router.push("/fragebogen"); return; }
+    if (r?.ok) { window.location.assign("/fragebogen"); return; }
     setLaeuft(false);
     setFehler(r?.status === 429 ? "Zu viele Versuche. Bitte versuche es später noch einmal." : "Bitte überprüfe dein Passwort.");
   }
