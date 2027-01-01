@@ -51,7 +51,8 @@ export function Assistent({ name, lauf, fragen: FRAGEN, lesen, w3f }: { name: st
         <span className="text-sm text-white/60">Zum Lesen</span>
       </header>
       <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto mt-14 w-full max-w-2xl flex-1">
-        <h2 className="text-2xl font-semibold leading-snug sm:text-3xl">{lesen.titel}</h2>
+        <p className="text-sm uppercase tracking-[.3em] text-flieder">Herzlich willkommen, {name}</p>
+        <h2 className="mt-4 text-2xl font-semibold leading-snug sm:text-3xl">{lesen.titel}</h2>
         {lesen.intro && <p className="mt-3 whitespace-pre-wrap text-white/60">{lesen.intro}</p>}
         <div className="mt-10 space-y-8">
           {lesen.abschnitte.map((s, k) => (
