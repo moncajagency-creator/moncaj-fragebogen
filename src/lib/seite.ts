@@ -2,7 +2,7 @@
 
 export const KONTAKT = "info@moncaj-agency.de";
 
-/** Impressum: Anschrift erst eintragen, wenn Ermond sie freigegeben hat. Solange null, zeigt das Impressum einen Hinweis. */
+/** Impressum kommt mit der Gewerbeanmeldung (Entscheidung Ermond). Anschrift erst dann eintragen. */
 export const IMPRESSUM: { name: string; strasse: string | null; ort: string | null } = {
   name: "Ermond Cakaj",
   strasse: null,

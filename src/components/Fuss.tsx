@@ -10,7 +10,6 @@ export function Fuss() {
         </div>
         <nav aria-label="Rechtliches" className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/55">
           <a href={`mailto:${KONTAKT}`} className="hover:text-white">{KONTAKT}</a>
-          <a href="/impressum" className="hover:text-white">Impressum</a>
           <a href="/datenschutz" className="hover:text-white">Datenschutz</a>
           <span className="text-white/30">© {new Date().getFullYear()} MONCAJ Agency</span>
         </nav>
