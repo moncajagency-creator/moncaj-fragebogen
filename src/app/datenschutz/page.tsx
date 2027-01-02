@@ -34,10 +34,13 @@ export default function Datenschutz() {
       <h2>7. Kontakt per E-Mail</h2>
       <p>Schreibst du uns eine E-Mail, verarbeiten wir deine Angaben, um deine Anfrage zu beantworten (Art. 6 Abs. 1 lit. b bzw. f DSGVO). Unser Postfach liegt bei der STRATO GmbH.</p>
 
-      <h2>8. Speicherdauer</h2>
+      <h2>8. Links zu Instagram und TikTok</h2>
+      <p>Auf unserer Seite verlinken wir unsere Profile bei Instagram (Meta Platforms Ireland Ltd.) und TikTok (TikTok Technology Ltd.). Das sind einfache Links, es wird nichts eingebettet und beim Besuch unserer Seite keine Daten an diese Dienste übertragen. Erst wenn du einen Link anklickst, gelangst du auf deren Seite, und dort gelten deren Datenschutzbestimmungen.</p>
+
+      <h2>9. Speicherdauer</h2>
       <p>Wir speichern Daten nur so lange, wie es für den jeweiligen Zweck nötig ist oder gesetzliche Aufbewahrungspflichten es verlangen. Kommt keine Zusammenarbeit zustande, löschen wir Fragebogen-Antworten auf Wunsch sofort.</p>
 
-      <h2>9. Deine Rechte</h2>
+      <h2>10. Deine Rechte</h2>
       <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO). Schreib uns dafür einfach an <a href={`mailto:${KONTAKT}`}>{KONTAKT}</a>. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Behörde deines Wohnorts.</p>
     </Rechtsseite>
   );

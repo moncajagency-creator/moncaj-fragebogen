@@ -2,6 +2,12 @@
 
 export const KONTAKT = "info@moncaj-agency.de";
 
+/** Unsere eigenen Profile (beide @moncaj.agency). */
+export const SOZIAL = [
+  { name: "Instagram", handle: "@moncaj.agency", url: "https://www.instagram.com/moncaj.agency" },
+  { name: "TikTok", handle: "@moncaj.agency", url: "https://www.tiktok.com/@moncaj.agency" },
+];
+
 /** Impressum kommt mit der Gewerbeanmeldung (Entscheidung Ermond). Anschrift erst dann eintragen. */
 export const IMPRESSUM: { name: string; strasse: string | null; ort: string | null } = {
   name: "Ermond Cakaj",

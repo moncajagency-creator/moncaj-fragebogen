@@ -1,4 +1,5 @@
 import { KONTAKT } from "@/lib/seite";
+import { Sozial } from "./Sozial";
 
 export function Fuss() {
   return (
@@ -7,6 +8,7 @@ export function Fuss() {
         <div>
           <img src="/logo.svg" alt="MONCAJ Agency" className="h-7 w-auto" />
           <p className="mt-4 text-xs tracking-[.3em] text-white/40">BEYOND CREATIVITY.</p>
+          <div className="mt-5"><Sozial /></div>
         </div>
         <nav aria-label="Rechtliches" className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/55">
           <a href={`mailto:${KONTAKT}`} className="hover:text-white">{KONTAKT}</a>

@@ -1,4 +1,5 @@
 import { Kopf, Schloss } from "../components/Kopf";
+import { Sozial } from "@/components/Sozial";
 import { Fuss } from "../components/Fuss";
 import { Einblenden } from "../components/Einblenden";
 import { BEREICHE, KONTAKT } from "@/lib/seite";
@@ -137,6 +138,8 @@ export default function Home() {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
                 {KONTAKT}
               </a>
+              <p className="mt-8 text-xs uppercase tracking-[.25em] text-white/40">Folge uns</p>
+              <div className="mt-3"><Sozial gross /></div>
             </div>
             <div className="relative mx-auto w-full max-w-sm [perspective:1200px]">
               <img src="/visitenkarte.webp" alt="Visitenkarte MONCAJ Agency" width={1000} height={647} loading="lazy"
