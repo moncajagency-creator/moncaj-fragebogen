@@ -17,7 +17,7 @@ const ABLAUF = [
   { titel: "Fragebogen", text: "Du füllst deinen persönlichen Fragebogen online aus." },
   { titel: "Konzept & Plan", text: "Wir legen Themen, Formate und den Redaktionsplan fest." },
   { titel: "Dreh & Schnitt", text: "Wir drehen, schneiden und bereiten alles vor." },
-  { titel: "Auswerten", text: "Zahlen, Feedback jeden Sonntag, Konzept-Meeting pro Quartal." },
+  { titel: "Auswerten", text: "Zahlen, Feedback und Konzept-Meetings, so oft, wie es zu dir und dem Aufwand passt." },
 ];
 
 export default function Home() {
